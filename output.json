@@ -1,12 +1,12 @@
 {
   "error": "GEMINI_API_KEY not provided",
-  "project": "Cork Protocol",
-  "timestamp": "2026-01-14T16:54:23.589989",
+  "project": "Fenix Finance Invitational",
+  "timestamp": "2026-03-02T07:06:33.961438",
   "files_analyzed": 0,
   "files_skipped": 0,
   "total_findings": 0,
   "findings": [],
-  "_agent_hash": "7b28475b3023d7a56aee88028ff671db22fa59c5c7675ca1399968c211c2e87c",
+  "_agent_hash": "d22bc3db674ac855eb91f469211edb7bb9570fc44af3973ba6b0fd595acff11b",
   "_repo_url": "https://github.com/plainbyte-dev/agent.git",
-  "_validated_at": "2026-01-14T16:54:23.607106"
+  "_validated_at": "2026-03-02T07:06:33.991918"
 }
