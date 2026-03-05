@@ -1,12 +1,12 @@
 {
   "error": "GEMINI_API_KEY not provided",
-  "project": "Fenix Finance Invitational",
-  "timestamp": "2026-03-02T07:06:33.961438",
+  "project": "MANTRA DEX",
+  "timestamp": "2026-03-03T13:44:13.517109",
   "files_analyzed": 0,
   "files_skipped": 0,
   "total_findings": 0,
   "findings": [],
   "_agent_hash": "d22bc3db674ac855eb91f469211edb7bb9570fc44af3973ba6b0fd595acff11b",
   "_repo_url": "https://github.com/plainbyte-dev/agent.git",
-  "_validated_at": "2026-03-02T07:06:33.991918"
+  "_validated_at": "2026-03-03T13:44:13.546119"
 }

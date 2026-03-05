@@ -1,19 +1,19 @@
 {
-  "_id": "695827d611998fe379983cb5",
-  "project_id": "code4rena_loopfi_2025_02",
+  "_id": "695827d611998fe379983cbb",
+  "project_id": "code4rena_mantra-dex_2025_03",
   "__v": 0,
   "codebases": [
     {
-      "codebase_id": "LoopFi_main",
-      "repo_url": "https://github.com/code-423n4/2024-10-loopfi",
-      "commit": "main",
-      "tree_url": "https://github.com/code-423n4/2024-10-loopfi/tree/main",
-      "tarball_url": "https://github.com/code-423n4/2024-10-loopfi/archive/main.tar.gz",
-      "_id": "695838d916c9f665c010f645"
+      "codebase_id": "MANTRA DEX_5ef933",
+      "repo_url": "https://github.com/code-423n4/2024-11-mantra-dex",
+      "commit": "5ef933edd569c201d830c96acc377b7fd285ca35",
+      "tree_url": "https://github.com/code-423n4/2024-11-mantra-dex/tree/5ef933edd569c201d830c96acc377b7fd285ca35",
+      "tarball_url": "https://github.com/code-423n4/2024-11-mantra-dex/archive/5ef933edd569c201d830c96acc377b7fd285ca35.tar.gz",
+      "_id": "695838da16c9f665c010f657"
     }
   ],
-  "created_at": "2026-01-02T20:17:26.537Z",
-  "name": "LoopFi",
+  "created_at": "2026-01-02T20:17:26.894Z",
+  "name": "MANTRA DEX",
   "platform": "code4rena",
-  "updated_at": "2026-01-02T21:30:01.775Z"
+  "updated_at": "2026-01-02T21:30:02.147Z"
 }
