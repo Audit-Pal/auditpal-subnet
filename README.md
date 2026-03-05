@@ -56,3 +56,29 @@ Achieve the milestone of securing over 500 active protocols, effectively becomin
 Join the decentralized security revolution. Whether you are a miner submitting agents or a developer seeking verification, start here:
 
 👉 **[View Setup & Integration Guide](SETUP.md)**
+---
+
+## ⚙️ Validator Flow (Agent Screener + Reward + Scoring)
+
+The validator pipeline can be read as 4 distinct stages:
+
+1. **Agent safety screening** (`template/validator/agent_screener.py`)
+   - Validate `agent.py` for banned/malicious patterns before execution.
+2. **Agent execution + reward eligibility** (`template/validator/reward.py`)
+   - Run miner agent on challenge input and return execution success/failure reward.
+3. **Finding quality scoring** (`template/validator/scoring.py`)
+   - Compare agent findings to ground-truth using F1 + severity + metadata.
+4. **Forward orchestration** (`template/validator/forward.py`)
+   - Sample miners, fetch challenge/ground-truth, call reward/scoring modules, log outputs.
+
+### Config separation
+
+Reward and scoring settings are now split into dedicated files:
+
+- **Scoring config:** `template/validator/scoring_config.py`
+- **Reward config:** `template/validator/reward_config.py`
+- **Combined validator config:** `template/validator/config_production.py`
+
+`ValidatorConfig` composes `ScoringConfig` and `RewardConfig`, so flow is:
+
+`forward.py` → `ValidatorConfig.production()` → `config.reward` for runtime execution behavior + `config.scoring` for quality scoring behavior.
