@@ -3,7 +3,7 @@
 CLI tool for managing synapse github_url in Bittensor miners.
 Integrates with template.protocol.AgentSubmission forwarding.
 """
-
+#!/usr/bin/env python3
 import argparse
 import sys
 import json
@@ -73,7 +73,12 @@ class SynapseCLI:
     def cmd_set(self, args):
         """Handle 'set' command."""
         url = args.github_url
-        
+
+        if not url:
+            print("❌ --github-url is required for the set command.")
+            print("   Usage: auditpal set --github-url https://github.com/org/repo.git")
+            return 1
+
         if not self.config.validate_url(url):
             print(f"❌ Invalid GitHub URL: {url}")
             print("   Expected format: https://github.com/org/repo.git")
@@ -127,34 +132,34 @@ class SynapseCLI:
 def create_parser() -> argparse.ArgumentParser:
     """Create and configure argument parser."""
     parser = argparse.ArgumentParser(
-        prog='synapse-cli',
+        prog='auditpal',
         description="Bittensor Synapse Configuration Manager",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
   # Set github URL (temporary)
-  python synapse_cli_bittensor.py set https://github.com/yourorg/repo.git
-  
+  auditpal set --github-url https://github.com/yourorg/repo.git
+
   # Set and save to config file
-  python synapse_cli_bittensor.py set --save https://github.com/yourorg/repo.git
-  
+  auditpal set --save --github-url https://github.com/yourorg/repo.git
+
   # Get current github URL
-  python synapse_cli_bittensor.py get
-  
+  auditpal get
+
   # Display all configuration
-  python synapse_cli_bittensor.py config
-  
+  auditpal config
+
   # Reset to default
-  python synapse_cli_bittensor.py reset
-  
+  auditpal reset
+
   # Validate current configuration
-  python synapse_cli_bittensor.py validate
-  
+  auditpal validate
+
   # Clear all configuration
-  python synapse_cli_bittensor.py clear
-  
+  auditpal clear
+
   # Use custom config file
-  python synapse_cli_bittensor.py --config /path/to/config.json set --save <url>
+  auditpal --config /path/to/config.json set --save --github-url <url>
         """
     )
     
@@ -170,7 +175,12 @@ Examples:
     
     # Set command
     set_parser = subparsers.add_parser('set', help='Set the github_url')
-    set_parser.add_argument('github_url', help='GitHub repository URL')
+    set_parser.add_argument(
+        '--github-url',
+        dest='github_url',
+        required=True,
+        help='GitHub repository URL (e.g. https://github.com/org/repo.git)'
+    )
     set_parser.add_argument(
         '--save', '-s',
         action='store_true',
