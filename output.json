@@ -1,5 +1,5 @@
 {
-  "error": "GEMINI_API_KEY not provided",
+  "error": "api_key not provided",
   "project": "MANTRA DEX",
   "timestamp": "2026-03-03T13:44:13.517109",
   "files_analyzed": 0,

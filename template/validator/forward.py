@@ -25,7 +25,6 @@ from template.protocol import AgentSubmission
 from template.utils.uids import get_random_uids
 
 # Production modules
-from template.validator.scoring import score_with_ground_truth, ScoringError
 from template.validator.reward import get_rewards as compute_rewards
 from template.validator.config_production import ValidatorConfig
 
@@ -37,7 +36,7 @@ GROUND_TRUTH_API = "https://audit-api-two.vercel.app/api/challenges/report"
 VALIDATION_API = "https://subnet-core-backend.vercel.app/api/validation"
 
 _HEADERS = {
-    "x-api-key": os.environ.get("GEMINI_API_KEY", ""),
+    "x-api-key": os.environ.get("api_key", ""),
     "Content-Type": "application/json",
 }
 
@@ -194,6 +193,7 @@ async def forward(validator_self) -> List[Optional[AgentSubmission]]:
         reward_array = compute_rewards(
             responses=responses,
             challenge=challenge,
+            ground_truth=ground_truth,
             temp_dir=temp_dir,
             miner_uids=miner_uids,
             strict_mode=False,

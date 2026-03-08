@@ -1,8 +1,8 @@
 import os
 from dataclasses import dataclass, field
 
-from template.validator.reward_config import RewardConfig
-from template.validator.scoring_config import ScoringConfig
+from template.validator.reward import RewardConfig
+from template.validator.scoring import ScoringConfig
 
 
 @dataclass
@@ -57,3 +57,4 @@ class ValidatorConfig:
 
 # Re-export for compatibility with older imports.
 __all__ = ["ValidatorConfig", "ScoringConfig", "RewardConfig"]
+
