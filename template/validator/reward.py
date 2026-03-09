@@ -137,7 +137,7 @@ def reward(
     temp_dir: Path,
     miner_uid: int,
     api_key: Optional[str] = None,
-) -> Tuple[float, Optional[str]]:
+) -> Tuple[float, Optional[str], int, int, float, int, int]:
     """
     Compute reward for a single miner response.
 
@@ -147,7 +147,8 @@ def reward(
       10%  Metadata schema quality
 
     Returns:
-        Tuple of (score, error_message). score is in [0.0, 1.0].
+        Tuple of (score, error_msg, tokens_in, tokens_out, cost_usd,
+                  findings_count, critical_count)
     """
     logger = _get_logger()
 
@@ -187,17 +188,32 @@ def reward(
         ))
         score = max(0.0, min(1.0, score))
 
-        logger.info(f"Miner {miner_uid}: Score={score:.4f} (url={github_url})")
-        return score, None
+        tokens_in  = agent_output.get("_tokens_in",  0)
+        tokens_out = agent_output.get("_tokens_out", 0)
+        cost_usd   = float(agent_output.get("_cost_usd", 0.0))
+
+        findings       = agent_output.get("findings", [])
+        findings_count = len(findings) if isinstance(findings, list) else 0
+        critical_count = sum(
+            1 for f in (findings if isinstance(findings, list) else [])
+            if str(f.get("severity", "")).lower() == "critical"
+        )
+
+        logger.info(
+            f"Miner {miner_uid}: score={score:.4f} "
+            f"findings={findings_count} critical={critical_count} "
+            f"tokens_in={tokens_in} tokens_out={tokens_out} cost=${cost_usd:.6f}"
+        )
+        return score, None, tokens_in, tokens_out, cost_usd, findings_count, critical_count
 
     except (RewardError, ScoringError) as e:
         error_msg = str(e)
         logger.warning(f"Miner {miner_uid}: Reward error: {error_msg}")
-        return 0.0, error_msg
+        return 0.0, error_msg, 0, 0, 0.0, 0, 0
     except Exception as e:
         error_msg = f"Unexpected error: {e}"
         logger.error(f"Miner {miner_uid}: {error_msg}")
-        return 0.0, error_msg
+        return 0.0, error_msg, 0, 0, 0.0, 0, 0
 
 
 def get_rewards(
@@ -208,12 +224,13 @@ def get_rewards(
     miner_uids,
     strict_mode: bool = False,
     api_key: Optional[str] = None,
-) -> np.ndarray:
+) -> Tuple[np.ndarray, int, int, float, int, int]:
     """
     Compute rewards for a batch of miner responses.
 
     Returns:
-        np.ndarray: Array of quality scores in [0.0, 1.0]
+        Tuple of (rewards array, total_tokens_in, total_tokens_out,
+                  total_cost_usd, total_findings, total_critical)
     """
     logger = _get_logger()
 
@@ -227,7 +244,7 @@ def get_rewards(
             logger.warning("get_rewards: Empty responses list")
             if strict_mode:
                 raise ValueError("Empty responses list")
-            return np.array([], dtype=np.float32)
+            return np.array([], dtype=np.float32), 0, 0, 0.0, 0, 0
 
         if len(responses) != len(miner_uids):
             error_msg = (
@@ -237,7 +254,7 @@ def get_rewards(
             logger.error(f"get_rewards: {error_msg}")
             if strict_mode:
                 raise ValueError(error_msg)
-            return np.zeros(len(responses), dtype=np.float32)
+            return np.zeros(len(responses), dtype=np.float32), 0, 0, 0.0, 0, 0
 
         rewards = np.zeros(len(responses), dtype=np.float32)
 
@@ -245,9 +262,15 @@ def get_rewards(
             f"Computing rewards for {len(responses)} miners, strict_mode={strict_mode}"
         )
 
+        total_tokens_in  = 0
+        total_tokens_out = 0
+        total_cost_usd   = 0.0
+        total_findings   = 0
+        total_critical   = 0
+
         for i, (response, miner_uid) in enumerate(zip(responses, miner_uids)):
             try:
-                reward_value, error_msg = reward(
+                reward_value, error_msg, t_in, t_out, cost, n_findings, n_critical = reward(
                     response=response,
                     challenge=challenge,
                     ground_truth=ground_truth,
@@ -256,6 +279,11 @@ def get_rewards(
                     api_key=api_key,
                 )
                 rewards[i] = reward_value
+                total_tokens_in  += t_in
+                total_tokens_out += t_out
+                total_cost_usd   += cost
+                total_findings   += n_findings
+                total_critical   += n_critical
                 if error_msg:
                     logger.debug(f"Miner {miner_uid}: {error_msg}")
 
@@ -269,13 +297,15 @@ def get_rewards(
             logger.info(
                 f"Rewards computed: {int(np.sum(rewards > 0))}/{len(responses)} successful, "
                 f"mean={np.mean(rewards):.3f}, min={np.min(rewards):.3f}, "
-                f"max={np.max(rewards):.3f}"
+                f"max={np.max(rewards):.3f} | "
+                f"total tokens_in={total_tokens_in} tokens_out={total_tokens_out} "
+                f"cost=${total_cost_usd:.6f}"
             )
 
-        return rewards
+        return rewards, total_tokens_in, total_tokens_out, total_cost_usd, total_findings, total_critical
 
     except Exception as e:
         logger.error(f"get_rewards failed: {e}")
         if strict_mode:
             raise
-        return np.zeros(len(responses) if responses else 0, dtype=np.float32)
+        return np.zeros(len(responses) if responses else 0, dtype=np.float32), 0, 0, 0.0, 0, 0
